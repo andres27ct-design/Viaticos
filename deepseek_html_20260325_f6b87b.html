@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presupuesto de Viáticos</title>
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f5f3;
+    --color-background-success: #eaf3de;
+    --color-background-info: #e6f1fb;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #6b6b67;
+    --color-text-tertiary: #9e9e9a;
+    --color-text-success: #3b6d11;
+    --color-text-info: #185fa5;
+    --color-text-danger: #a32d2d;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.22);
+    --border-radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1e1e1c;
+      --color-background-secondary: #2a2a27;
+      --color-background-success: #173404;
+      --color-background-info: #042c53;
+      --color-text-primary: #f0ede8;
+      --color-text-secondary: #a8a8a2;
+      --color-text-tertiary: #6b6b67;
+      --color-text-success: #c0dd97;
+      --color-text-info: #b5d4f4;
+      --color-text-danger: #f09595;
+      --color-border-tertiary: rgba(255,255,255,0.1);
+      --color-border-secondary: rgba(255,255,255,0.18);
+    }
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    padding: 1.5rem;
+    max-width: 860px;
+    margin: 0 auto;
+    min-height: auto;
+  }
+  
+  h1 { font-size: 18px; font-weight: 500; margin-bottom: 1.5rem; }
+  
+  .top-bar { display: flex; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 8px 14px;
+  }
+  
+  .chip label { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
+  
+  .chip input {
+    width: 60px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: center;
+    padding: 0;
+    font-family: var(--font-sans);
+  }
+  
+  .section {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--color-background-secondary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  
+  .section-head span { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; }
+  .section-head .sub-amt { font-size: 13px; font-weight: 500; color: var(--color-text-primary); text-transform: none; }
+  
+  .grid-head {
+    display: grid;
+    padding: 6px 16px;
+    gap: 8px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  
+  .grid-head span { font-size: 11px; color: var(--color-text-tertiary); font-weight: 500; }
+  
+  .row {
+    display: grid;
+    padding: 7px 16px;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  
+  .row:last-child { border-bottom: none; }
+  
+  .col-label { font-size: 13px; color: var(--color-text-primary); }
+  .col-price { font-size: 12px; color: var(--color-text-secondary); text-align: right; }
+  .col-right { font-size: 13px; color: var(--color-text-primary); text-align: right; }
+  .col-muted { font-size: 12px; color: var(--color-text-secondary); text-align: right; }
+  .col-center { text-align: center; }
+  
+  .editable {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 13px;
+    color: var(--color-text-primary);
+    width: 100%;
+    font-family: var(--font-sans);
+    outline: none;
+    transition: border-color .15s;
+  }
+  
+  .editable:hover { border-color: var(--color-border-secondary); }
+  .editable:focus { border-color: var(--color-border-info); background: var(--color-background-info); }
+  .editable.num { text-align: right; }
+  .editable.ctr { text-align: center; width: 56px; }
+  .editable.wide { width: 100%; }
+  
+  .del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-tertiary);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+  
+  .del:hover { color: var(--color-text-danger); background: var(--color-background-secondary); }
+  
+  .add-row {
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    background: none;
+    border: none;
+    width: 100%;
+    font-family: var(--font-sans);
+  }
+  
+  .add-row:hover { color: var(--color-text-primary); background: var(--color-background-secondary); }
+  
+  .plus-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 0.5px solid var(--color-border-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+  }
+  
+  .total-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  
+  .total-card .lbl { font-size: 13px; color: var(--color-text-secondary); }
+  .total-card .amt { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 1.3fr;
+    gap: 10px;
+  }
+  
+  .s-card {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 12px 14px;
+  }
+  
+  .s-card.highlight {
+    background: var(--color-background-success);
+    border-color: var(--color-border-success);
+  }
+  
+  .s-card .s-lbl { font-size: 11px; color: var(--color-text-secondary); line-height: 1.4; margin-bottom: 6px; }
+  .s-card.highlight .s-lbl { color: var(--color-text-success); }
+  .s-card .s-amt { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+  .s-card.highlight .s-amt { font-size: 20px; color: var(--color-text-success); }
+  .s-card .s-note { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; }
+  .s-card.highlight .s-note { color: var(--color-text-success); opacity: .8; }
+  
+  .comidas-grid { grid-template-columns: 1fr 80px 56px 90px 90px; }
+  .hosp-grid { grid-template-columns: 1fr 100px 56px 90px 90px 28px; }
+  
+  @media (max-width: 600px) {
+    body { padding: 1rem; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .comidas-grid { grid-template-columns: 1fr 56px 80px 80px; }
+    .comidas-grid .col-price { display: none; }
+    .hosp-grid { grid-template-columns: 1fr 56px 80px 80px 24px; }
+    .hosp-grid .editable.num { width: 70px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>💰 Presupuesto de viáticos</h1>
+
+<div class="top-bar">
+  <div class="chip">
+    <label>📅 Días de gira</label>
+    <input type="number" id="dias" value="3" min="1">
+  </div>
+  <div class="chip">
+    <label>👥 Personas</label>
+    <input type="number" id="personas" value="2" min="1">
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <span>🍽️ Alimentación</span>
+    <span class="sub-amt" id="sub-comidas">₡0</span>
+  </div>
+  <div class="grid-head comidas-grid">
+    <span>Concepto</span><span style="text-align:right">Precio unit.</span><span style="text-align:center">Cantidad</span><span style="text-align:right">Individual</span><span style="text-align:right">Subtotal</span>
+  </div>
+  <div id="rows-comidas"></div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <span>🏨 Hospedaje</span>
+    <span class="sub-amt" id="sub-hosp">₡0</span>
+  </div>
+  <div class="grid-head hosp-grid">
+    <span>Lugar</span><span style="text-align:right">Precio/noche</span><span style="text-align:center">Noches</span><span style="text-align:right">Individual</span><span style="text-align:right">Subtotal</span><span></span>
+  </div>
+  <div id="rows-hosp"></div>
+  <button class="add-row" id="addHospBtn">
+    <span class="plus-icon">+</span> Agregar hospedaje
+  </button>
+</div>
+
+<div class="total-card">
+  <span class="lbl">💰 Total presupuesto (todas las personas)</span>
+  <span class="amt" id="grand-total">₡0</span>
+</div>
+
+<div class="summary-grid">
+  <div class="s-card">
+    <div class="s-lbl">🍽️ Alimentación<br>por persona</div>
+    <div class="s-amt" id="sm-ali">₡0</div>
+  </div>
+  <div class="s-card">
+    <div class="s-lbl">🏨 Hospedaje<br>por persona</div>
+    <div class="s-amt" id="sm-hos">₡0</div>
+  </div>
+  <div class="s-card">
+    <div class="s-lbl">📊 Total<br>por persona</div>
+    <div class="s-amt" id="sm-per">₡0</div>
+  </div>
+  <div class="s-card highlight">
+    <div class="s-lbl">🎯 Total general</div>
+    <div class="s-amt" id="sm-tot">₡0</div>
+    <div class="s-note" id="sm-note">— personas × — días</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Datos
+  const COMIDAS = [
+    { nombre: "Desayuno", precio: 4200 },
+    { nombre: "Almuerzo", precio: 5600 },
+    { nombre: "Cena", precio: 5600 }
+  ];
+  let hospedajes = [{ nombre: "Hospedaje 1", precio: 15000, noches: 2 }];
+  
+  // Utilidades
+  const fmt = (n) => "₡" + Math.round(n).toLocaleString("es-CR");
+  
+  // Elementos DOM
+  const diasInput = document.getElementById("dias");
+  const personasInput = document.getElementById("personas");
+  const rowsComidasDiv = document.getElementById("rows-comidas");
+  const rowsHospDiv = document.getElementById("rows-hosp");
+  const subComidasSpan = document.getElementById("sub-comidas");
+  const subHospSpan = document.getElementById("sub-hosp");
+  const grandTotalSpan = document.getElementById("grand-total");
+  const smAliSpan = document.getElementById("sm-ali");
+  const smHosSpan = document.getElementById("sm-hos");
+  const smPerSpan = document.getElementById("sm-per");
+  const smTotSpan = document.getElementById("sm-tot");
+  const smNoteSpan = document.getElementById("sm-note");
+  
+  // Funciones helper
+  const getDias = () => Math.max(1, parseInt(diasInput.value) || 1);
+  const getPersonas = () => Math.max(1, parseInt(personasInput.value) || 1);
+  
+  function recalc() {
+    const d = getDias();
+    const p = getPersonas();
+    
+    // Calcular alimentación
+    let stC = 0;
+    let aliPerPer = 0;
+    
+    COMIDAS.forEach((c, i) => {
+      const qtyInput = document.getElementById(`qc_${i}`);
+      const qty = qtyInput ? (parseInt(qtyInput.value) || d) : d;
+      const ind = c.precio * qty;
+      const sub = ind * p;
+      stC += sub;
+      aliPerPer += ind;
+      
+      // Actualizar visualización
+      const row = qtyInput?.closest(".row");
+      if (row) {
+        const spans = row.querySelectorAll("span:not(.col-label)");
+        if (spans[1]) spans[1].textContent = fmt(ind);
+        if (spans[2]) spans[2].textContent = fmt(sub);
+      }
+    });
+    
+    subComidasSpan.textContent = fmt(stC);
+    
+    // Calcular hospedaje
+    let stH = 0;
+    let hospPerPer = 0;
+    
+    hospedajes.forEach((h, i) => {
+      const precioInput = document.getElementById(`hp_${i}`);
+      const nochesInput = document.getElementById(`hq_${i}`);
+      const precio = precioInput ? (parseFloat(precioInput.value) || h.precio) : h.precio;
+      const noches = nochesInput ? (parseInt(nochesInput.value) || h.noches) : h.noches;
+      const ind = precio * noches;
+      const sub = ind * p;
+      stH += sub;
+      hospPerPer += ind;
+      
+      const row = nochesInput?.closest(".row");
+      if (row) {
+        const spans = row.querySelectorAll("span:not(.col-label)");
+        if (spans[0]) spans[0].textContent = fmt(ind);
+        if (spans[1]) spans[1].textContent = fmt(sub);
+      }
+    });
+    
+    subHospSpan.textContent = fmt(stH);
+    
+    const total = stC + stH;
+    const totalPerPer = aliPerPer + hospPerPer;
+    
+    grandTotalSpan.textContent = fmt(total);
+    smAliSpan.textContent = fmt(aliPerPer);
+    smHosSpan.textContent = fmt(hospPerPer);
+    smPerSpan.textContent = fmt(totalPerPer);
+    smTotSpan.textContent = fmt(total);
+    smNoteSpan.textContent = `${p} persona${p !== 1 ? "s" : ""} × ${d} día${d !== 1 ? "s" : ""}`;
+  }
+  
+  function renderComidas() {
+    const d = getDias();
+    let html = "";
+    COMIDAS.forEach((c, i) => {
+      const qty = d;
+      html += `<div class="row comidas-grid">
+        <span class="col-label">${c.nombre}</span>
+        <span class="col-price" style="text-align:right">${fmt(c.precio)}</span>
+        <div class="col-center"><input class="editable ctr" id="qc_${i}" type="number" min="0" value="${qty}"></div>
+        <span class="col-muted">${fmt(c.precio * qty)}</span>
+        <span class="col-right">${fmt(c.precio * qty * getPersonas())}</span>
+      </div>`;
+    });
+    rowsComidasDiv.innerHTML = html;
+    
+    // Agregar event listeners
+    COMIDAS.forEach((_, i) => {
+      const input = document.getElementById(`qc_${i}`);
+      if (input) input.addEventListener("input", recalc);
+    });
+  }
+  
+  function renderHospedajes() {
+    const p = getPersonas();
+    let html = "";
+    hospedajes.forEach((h, i) => {
+      const ind = h.precio * h.noches;
+      const sub = ind * p;
+      html += `<div class="row hosp-grid" data-idx="${i}">
+        <input class="editable wide" id="hn_${i}" value="${h.nombre.replace(/"/g, '&quot;')}" placeholder="Nombre del lugar">
+        <input class="editable num" id="hp_${i}" type="number" min="0" value="${h.precio}" placeholder="0">
+        <div class="col-center"><input class="editable ctr" id="hq_${i}" type="number" min="1" value="${h.noches}"></div>
+        <span class="col-muted">${fmt(ind)}</span>
+        <span class="col-right">${fmt(sub)}</span>
+        <button class="del" data-del="${i}" title="Eliminar">×</button>
+      </div>`;
+    });
+    rowsHospDiv.innerHTML = html;
+    
+    // Agregar event listeners
+    hospedajes.forEach((_, i) => {
+      const nombreInput = document.getElementById(`hn_${i}`);
+      const precioInput = document.getElementById(`hp_${i}`);
+      const nochesInput = document.getElementById(`hq_${i}`);
+      const delBtn = document.querySelector(`.del[data-del="${i}"]`);
+      
+      if (nombreInput) {
+        nombreInput.addEventListener("input", (e) => {
+          hospedajes[i].nombre = e.target.value;
+          recalc();
+        });
+      }
+      if (precioInput) {
+        precioInput.addEventListener("input", (e) => {
+          hospedajes[i].precio = parseFloat(e.target.value) || 0;
+          recalc();
+        });
+      }
+      if (nochesInput) {
+        nochesInput.addEventListener("input", (e) => {
+          hospedajes[i].noches = parseInt(e.target.value) || 1;
+          recalc();
+        });
+      }
+      if (delBtn) {
+        delBtn.addEventListener("click", () => {
+          hospedajes.splice(i, 1);
+          renderHospedajes();
+          recalc();
+        });
+      }
+    });
+  }
+  
+  function addHospedaje() {
+    hospedajes.push({ nombre: "Nuevo hospedaje", precio: 0, noches: 1 });
+    renderHospedajes();
+    recalc();
+  }
+  
+  // Event listeners para inputs principales
+  diasInput.addEventListener("input", () => {
+    renderComidas();
+    recalc();
+  });
+  
+  personasInput.addEventListener("input", recalc);
+  
+  // Botón agregar hospedaje
+  document.getElementById("addHospBtn").addEventListener("click", addHospedaje);
+  
+  // Render inicial
+  renderComidas();
+  renderHospedajes();
+  recalc();
+})();
+</script>
+</body>
+</html>
